@@ -29,6 +29,8 @@ fieldset{border:0;padding:0;margin:12px 0;min-width:0}
 legend{font-weight:700;padding:0;margin-bottom:8px}
 .responses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .responses label{font-size:.86rem;font-weight:650}
+.responses [data-points="0"] .question-title{color:#1659a5}
+.responses [data-points="1"] .question-title{color:#a01e1e}
 .responses select{display:block;width:100%;min-width:0;font-weight:400}
 #results{border-top:2px solid #c9dadd;padding-top:12px;margin-top:14px}
 #score{font-size:1.35rem;font-weight:750;color:#075e59}
@@ -106,7 +108,7 @@ footer{margin-top:16px}
 </section>
 </section>
 </div>
-<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:03:36.504Z">Dec 11, 2026, 19:03 MST</time></p></footer>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:06:01.850Z">Dec 11, 2026, 19:06 MST</time></p></footer>
 </main>
 </div>
 <script>
@@ -146,12 +148,14 @@ function scorePartA(answers) {
 
 function addResponse(number) {
   const label = document.createElement("label");
-  label.textContent = "Question " + number;
+  const title = document.createElement("span");
+  title.className = "question-title";
+  title.textContent = "Question " + number;
   const select = document.createElement("select");
   select.id = "question-" + number;
   select.add(new Option("Select", ""));
   frequencies.forEach((frequency, index) => select.add(new Option(index + " - " + frequency, String(index))));
-  label.append(select);
+  label.append(title, select);
   byId(number <= 6 ? "part-a" : "part-b").append(label);
   return select;
 }
@@ -161,7 +165,11 @@ const form = byId("responses");
 let copyPayload = "";
 
 function render() {
-  const selected = fields.slice(0, 6).map(field => field.value);
+  const selected = fields.slice(0, thresholds.length).map((field, index) => {
+    const value = field.value;
+    field.parentElement.dataset.points = value === "" ? "" : String(pointsForResponse(Number(value), index));
+    return value;
+  });
   const result = scorePartA(selected.map(value => value === "" ? NaN : Number(value)));
   byId("copy").disabled = !result;
   byId("copy-status").textContent = "";
