@@ -106,7 +106,7 @@ footer{margin-top:16px}
 </section>
 </section>
 </div>
-<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:01:10.077Z">Dec 11, 2026, 19:01 MST</time></p></footer>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:03:36.504Z">Dec 11, 2026, 19:03 MST</time></p></footer>
 </main>
 </div>
 <script>
@@ -123,10 +123,24 @@ const predictiveTable = [
   {prevalence: 12, values: [0.8, 13.0, 94.7]}
 ];
 
+function pointsForResponse(answer, index) {
+  return index < thresholds.length && answer >= thresholds[index] ? 1 : 0;
+}
+
+function formatResponses(fields, offset = 0) {
+  return fields.flatMap(({value}, index) => {
+    if (value === "") return [];
+    const answer = Number(value);
+    const question = offset + index;
+    const points = pointsForResponse(answer, question) ? "+1" : "0";
+    return ["Q" + (question + 1) + " · " + frequencies[answer] + " (" + points + ")"];
+  });
+}
+
 function scorePartA(answers) {
   if (answers.length !== thresholds.length ||
       answers.some(answer => !Number.isInteger(answer) || answer < 0 || answer > 4)) return null;
-  const score = answers.filter((answer, index) => answer >= thresholds[index]).length;
+  const score = answers.reduce((total, answer, index) => total + pointsForResponse(answer, index), 0);
   return {score, positive: score >= 4, band: score < 2 ? 0 : score < 4 ? 1 : 2};
 }
 
@@ -173,13 +187,15 @@ function render() {
     row.insertCell().textContent = values[band].toFixed(1) + "%";
     return row;
   }));
-  const recorded = fields.flatMap((field, index) => field.value === ""
-    ? [] : ["Q" + (index + 1) + " · " + frequencies[Number(field.value)]]);
+  const partA = formatResponses(fields.slice(0, thresholds.length));
+  const partB = formatResponses(fields.slice(thresholds.length), thresholds.length);
+  const recorded = ["Part A responses", ...partA];
+  if (partB.length) recorded.push("", "Part B responses (unscored)", ...partB);
   const estimates = predictiveTable.map(({prevalence, values}) =>
     prevalence + "% assumed prevalence: " + values[band].toFixed(1) + "% estimated probability");
   copyPayload = ["ASRS v1.1 Part A", heading, interpretation, bandText, ...estimates,
     "Source: Kessler et al. (2005), Table 4. https://doi.org/10.1017/S0033291704002892",
-    "", "Recorded responses", ...recorded].join("\n");
+    "", ...recorded].join("\n");
 }
 
 form.addEventListener("input", render);
