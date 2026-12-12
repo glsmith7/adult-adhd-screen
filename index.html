@@ -29,8 +29,8 @@ fieldset{border:0;padding:0;margin:12px 0;min-width:0}
 legend{font-weight:700;padding:0;margin-bottom:8px}
 .responses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .responses label{font-size:.86rem;font-weight:650}
-.responses [data-points="0"] .question-title{color:#1659a5}
-.responses [data-points="1"] .question-title{color:#a01e1e}
+.responses [data-threshold-met="false"] .question-title{color:#1659a5}
+.responses [data-threshold-met="true"] .question-title{color:#a01e1e}
 .responses select{display:block;width:100%;min-width:0;font-weight:400}
 #results{border-top:2px solid #c9dadd;padding-top:12px;margin-top:14px}
 #score{font-size:1.35rem;font-weight:750;color:#075e59}
@@ -86,7 +86,7 @@ footer{margin-top:16px}
 <form id="responses" autocomplete="off">
 <fieldset><legend>Part A</legend><div class="responses" id="part-a"></div></fieldset>
 <details><summary>Part B · Questions 7–18</summary>
-<fieldset><legend>Part B responses</legend><div class="responses" id="part-b"></div></fieldset>
+<fieldset><legend>Part B responses</legend><p class="hint">Red marks a shaded response on the original checklist. Blue marks an answer below that threshold. Part B is unscored.</p><div class="responses" id="part-b"></div></fieldset>
 </details>
 <div class="actions"><button type="reset">Clear responses</button><button type="button" id="copy" disabled>Copy results</button></div>
 </form>
@@ -108,7 +108,7 @@ footer{margin-top:16px}
 </section>
 </section>
 </div>
-<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:06:49.754Z">Dec 11, 2026, 19:06 MST</time></p></footer>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:08:21.435Z">Dec 11, 2026, 19:08 MST</time></p></footer>
 </main>
 </div>
 <script>
@@ -116,6 +116,7 @@ footer{margin-top:16px}
 const byId = id => document.getElementById(id);
 const frequencies = ["Never", "Rarely", "Sometimes", "Often", "Very Often"];
 const thresholds = [2, 2, 2, 3, 3, 3];
+const shadingThresholds = [...thresholds, 3, 3, 2, 3, 3, 2, 3, 3, 3, 2, 3, 2];
 const bands = ["0–1", "2–3", "4–6"];
 const predictiveTable = [
   {prevalence: 1, values: [0.1, 1.1, 56.8]},
@@ -168,11 +169,11 @@ const copyDateFormat = new Intl.DateTimeFormat("en-GB", {
 let copyPayload = "";
 
 function render() {
-  const selected = fields.slice(0, thresholds.length).map((field, index) => {
+  fields.forEach((field, index) => {
     const value = field.value;
-    field.parentElement.dataset.points = value === "" ? "" : String(pointsForResponse(Number(value), index));
-    return value;
+    field.parentElement.dataset.thresholdMet = value === "" ? "" : String(Number(value) >= shadingThresholds[index]);
   });
+  const selected = fields.slice(0, thresholds.length).map(field => field.value);
   const result = scorePartA(selected.map(value => value === "" ? NaN : Number(value)));
   byId("copy").disabled = !result;
   byId("copy-status").textContent = "";
