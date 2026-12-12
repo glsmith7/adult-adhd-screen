@@ -108,7 +108,7 @@ footer{margin-top:16px}
 </section>
 </section>
 </div>
-<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:08:21.435Z">Dec 11, 2026, 19:08 MST</time></p></footer>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:08:58.590Z">Dec 11, 2026, 19:08 MST</time></p></footer>
 </main>
 </div>
 <script>
@@ -205,7 +205,7 @@ function render() {
   if (partB.length) recorded.push("", "Part B responses (unscored)", ...partB);
   const estimates = predictiveTable.map(({prevalence, values}) =>
     prevalence + "% assumed prevalence: " + values[band].toFixed(1) + "% estimated probability");
-  copyPayload = ["ASRS v1.1 Part A", heading, interpretation, bandText, ...estimates,
+  copyPayload = ["ASRS v1.1 Part A", heading, interpretation, "", bandText, ...estimates,
     "Source: Kessler et al. (2005), Table 4. https://doi.org/10.1017/S0033291704002892",
     "", ...recorded].join("\n");
 }
