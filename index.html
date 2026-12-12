@@ -108,7 +108,7 @@ footer{margin-top:16px}
 </section>
 </section>
 </div>
-<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:06:01.850Z">Dec 11, 2026, 19:06 MST</time></p></footer>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:06:49.754Z">Dec 11, 2026, 19:06 MST</time></p></footer>
 </main>
 </div>
 <script>
@@ -162,6 +162,9 @@ function addResponse(number) {
 
 const fields = Array.from({length: 18}, (_, index) => addResponse(index + 1));
 const form = byId("responses");
+const copyDateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit", month: "long", year: "numeric"
+});
 let copyPayload = "";
 
 function render() {
@@ -217,13 +220,14 @@ form.addEventListener("keydown", event => {
 form.addEventListener("reset", () => queueMicrotask(render));
 form.addEventListener("submit", event => event.preventDefault());
 byId("copy").addEventListener("click", async () => {
+  const datedResults = "Date: " + copyDateFormat.format(new Date()) + "\n" + copyPayload;
   let copied = false;
   try {
-    await navigator.clipboard.writeText(copyPayload);
+    await navigator.clipboard.writeText(datedResults);
     copied = true;
   } catch {
     const box = document.createElement("textarea");
-    box.value = copyPayload;
+    box.value = datedResults;
     box.style.position = "fixed";
     box.style.opacity = "0";
     document.body.append(box);
