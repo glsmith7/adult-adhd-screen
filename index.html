@@ -80,7 +80,7 @@ footer{margin-top:16px}
 </section>
 <section class="card" aria-labelledby="response-title">
 <h2 id="response-title">Responses</h2>
-<p class="hint">Complete all six Part A items to score the screen. Record Part B for clinical review.</p>
+<p class="hint">Complete all six Part A items to score the screen. Press 0–4 while a response field is focused. Record Part B for clinical review.</p>
 <form id="responses" autocomplete="off">
 <fieldset><legend>Part A</legend><div class="responses" id="part-a"></div></fieldset>
 <details><summary>Part B · Questions 7–18</summary>
@@ -106,7 +106,7 @@ footer{margin-top:16px}
 </section>
 </section>
 </div>
-<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a></footer>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:01:10.077Z">Dec 11, 2026, 19:01 MST</time></p></footer>
 </main>
 </div>
 <script>
@@ -136,7 +136,7 @@ function addResponse(number) {
   const select = document.createElement("select");
   select.id = "question-" + number;
   select.add(new Option("Select", ""));
-  frequencies.forEach((frequency, index) => select.add(new Option(frequency, String(index))));
+  frequencies.forEach((frequency, index) => select.add(new Option(index + " - " + frequency, String(index))));
   label.append(select);
   byId(number <= 6 ? "part-a" : "part-b").append(label);
   return select;
@@ -183,6 +183,13 @@ function render() {
 }
 
 form.addEventListener("input", render);
+form.addEventListener("keydown", event => {
+  if (!fields.includes(event.target) || !/^[0-4]$/.test(event.key) ||
+      event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  event.target.value = event.key;
+  render();
+});
 form.addEventListener("reset", () => queueMicrotask(render));
 form.addEventListener("submit", event => event.preventDefault());
 byId("copy").addEventListener("click", async () => {
