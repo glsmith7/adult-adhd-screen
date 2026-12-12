@@ -86,7 +86,7 @@ footer{margin-top:16px}
 <form id="responses" autocomplete="off">
 <fieldset><legend>Part A</legend><div class="responses" id="part-a"></div></fieldset>
 <details><summary>Part B · Questions 7–18</summary>
-<fieldset><legend>Part B responses</legend><p class="hint">Red marks a shaded response on the original checklist. Blue marks an answer below that threshold. Part B is unscored.</p><div class="responses" id="part-b"></div></fieldset>
+<fieldset><legend>Part B responses</legend><p class="hint">Red marks a shaded response on the original checklist. Blue marks an answer below that threshold. Each shaded response counts toward the Part B reference total only.</p><div class="responses" id="part-b"></div></fieldset>
 </details>
 <div class="actions"><button type="reset">Clear responses</button><button type="button" id="copy" disabled>Copy results</button></div>
 </form>
@@ -105,10 +105,13 @@ footer{margin-top:16px}
 </table>
 <p class="hint" id="predictive-note">These estimates come from the original validation study. They depend on how common ADHD is in the population being screened. A positive screen warrants further assessment. A negative screen can miss ADHD. <a href="https://doi.org/10.1017/S0033291704002892" target="_blank" rel="noreferrer">Kessler et al. (2005), Table 4</a></p>
 </div>
+<h3>Part B reference count</h3>
+<p id="part-b-result" role="status">0 of 12 items answered</p>
+<p class="hint">The count records shaded responses for clinical review. The ASRS screening interpretation and predictive values use Part A only.</p>
 </section>
 </section>
 </div>
-<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:09:49.396Z">Dec 11, 2026, 19:09 MST</time></p></footer>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:13:11.488Z">Dec 11, 2026, 19:13 MST</time></p></footer>
 </main>
 </div>
 <script>
@@ -127,7 +130,7 @@ const predictiveTable = [
 ];
 
 function pointsForResponse(answer, index) {
-  return index < thresholds.length && answer >= thresholds[index] ? 1 : 0;
+  return answer >= shadingThresholds[index] ? 1 : 0;
 }
 
 function formatResponses(fields, offset = 0) {
@@ -168,20 +171,11 @@ const copyDateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 let copyPayload = "";
 
-function render() {
-  fields.forEach((field, index) => {
-    const value = field.value;
-    field.parentElement.dataset.thresholdMet = value === "" ? "" : String(Number(value) >= shadingThresholds[index]);
-  });
-  const selected = fields.slice(0, thresholds.length).map(field => field.value);
-  const result = scorePartA(selected.map(value => value === "" ? NaN : Number(value)));
-  byId("copy").disabled = !result;
-  byId("copy-status").textContent = "";
+function renderPartA(result, answered) {
   byId("scored").hidden = !result;
   if (!result) {
-    copyPayload = "";
-    byId("progress").textContent = selected.filter(Boolean).length + " of 6 Part A items answered.";
-    return;
+    byId("progress").textContent = answered + " of 6 Part A items answered.";
+    return ["Part A incomplete · " + byId("progress").textContent];
   }
   const {score, positive, band} = result;
   const heading = score + "/6 · " + (positive ? "Positive screen" : "Negative screen");
@@ -199,15 +193,37 @@ function render() {
     row.insertCell().textContent = values[band].toFixed(1) + "%";
     return row;
   }));
-  const partA = formatResponses(fields.slice(0, thresholds.length));
-  const partB = formatResponses(fields.slice(thresholds.length), thresholds.length);
-  const recorded = ["Part A responses", ...partA];
-  if (partB.length) recorded.push("", "Part B responses (unscored)", ...partB);
   const estimates = predictiveTable.map(({prevalence, values}) =>
     prevalence + "% assumed prevalence: " + values[band].toFixed(1) + "% estimated probability");
-  copyPayload = ["ASRS v1.1 Part A", heading, interpretation, "", bandText, ...estimates,
-    "Source: Kessler et al. (2005), Table 4. https://doi.org/10.1017/S0033291704002892",
-    "", ...recorded].join("\n");
+  return [heading, interpretation, "", bandText, ...estimates,
+    "Source: Kessler et al. (2005), Table 4. https://doi.org/10.1017/S0033291704002892"];
+}
+
+function render() {
+  const answers = fields.map((field, index) => {
+    const answer = field.value === "" ? NaN : Number(field.value);
+    field.parentElement.dataset.thresholdMet = Number.isNaN(answer) ? "" : String(Boolean(pointsForResponse(answer, index)));
+    return answer;
+  });
+  const partAAnswers = answers.slice(0, thresholds.length);
+  const result = scorePartA(partAAnswers);
+  const partA = formatResponses(fields.slice(0, thresholds.length));
+  const partB = formatResponses(fields.slice(thresholds.length), thresholds.length);
+  const partBTotal = shadingThresholds.length - thresholds.length;
+  const partBComplete = partB.length === partBTotal;
+  const partBCount = answers.slice(thresholds.length).reduce((total, answer, index) =>
+    total + pointsForResponse(answer, thresholds.length + index), 0);
+  const partBStatus = partBComplete
+    ? partBCount + "/" + partBTotal + " shaded responses (for reference)"
+    : partB.length + " of " + partBTotal + " items answered";
+  byId("part-b-result").textContent = partBStatus;
+  byId("copy").disabled = !result && !partBComplete;
+  byId("copy-status").textContent = "";
+
+  const recorded = ["ASRS v1.1 Part A", ...renderPartA(result, partA.length)];
+  if (partA.length) recorded.push("", "Part A responses", ...partA);
+  if (partB.length) recorded.push("", "Part B · " + partBStatus, ...partB);
+  copyPayload = recorded.join("\n");
 }
 
 form.addEventListener("input", render);
