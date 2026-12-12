@@ -1,1 +1,219 @@
-<h1>Blank HTML</h1>
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; frame-src https://add.org blob:; base-uri 'none'; form-action 'none'">
+<title>Adult ADHD screening | ASRS v1.1</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;background:#eef3f5;color:#16303a}
+*{box-sizing:border-box}
+main{width:min(1320px,100%);margin:auto;padding:30px clamp(12px,3vw,36px)}
+header{border-bottom:3px solid #08726e;margin-bottom:18px}
+h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.15;margin:0}
+h2{font-size:1.2rem;margin:0 0 8px}
+p{margin:8px 0}
+a{color:#075e59}
+.layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:white;border:1px solid #cad8dc;border-radius:14px;padding:16px;min-width:0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button,select{font:inherit;padding:6px 9px;border:1px solid #748e98;border-radius:7px;background:white;color:inherit}
+button:not(:disabled){cursor:pointer}
+button:not(:disabled):hover{background:#e3f2f1}
+button:not(:disabled):active{background:#c3e5e2}
+:focus-visible{outline:3px solid #147d78;outline-offset:2px}
+iframe{display:block;width:100%;height:min(80vh,930px);min-height:430px;border:1px solid #c9dadd;border-radius:7px}
+.file{display:block;max-width:100%;margin:6px 0 10px;font:inherit;font-size:.9rem}
+.hint,footer{font-size:.89rem;color:#425861}
+fieldset{border:0;padding:0;margin:12px 0;min-width:0}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.responses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.responses label{font-size:.86rem;font-weight:650}
+.responses select{display:block;width:100%;min-width:0;font-weight:400}
+#results{border-top:2px solid #c9dadd;padding-top:12px;margin-top:14px}
+#score{font-size:1.35rem;font-weight:750;color:#075e59}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left}
+th,td{padding:5px 8px;border-bottom:1px solid #d6e2e4}
+th:last-child,td:last-child{text-align:right}
+summary{cursor:pointer;font-weight:650;margin-top:12px}
+[hidden]{display:none!important}
+footer{margin-top:16px}
+@media(max-width:880px){.layout{grid-template-columns:1fr}iframe{height:55vh}}
+@media(max-width:420px){.responses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.page-shell{max-width:1540px;margin:auto}
+.calculator-menu{margin:16px 12px 0;font-size:.9rem}
+.calculator-menu h2{font-size:1rem}
+.calculator-menu ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.calculator-menu a{display:block;padding:5px 8px;border-radius:5px}
+.calculator-menu a:hover,.calculator-menu a[aria-current=page]{background:#e5f4f2}
+.calculator-menu a[aria-current=page]{font-weight:700}
+@media(min-width:1240px){
+  .page-shell{display:grid;grid-template-columns:minmax(0,1fr) 205px}
+  .calculator-menu{grid-column:2;grid-row:1;align-self:start;margin:30px 16px 0 0}
+  .calculator-menu ul{display:block}
+  main{grid-column:1;grid-row:1}
+}
+</style>
+<script defer src="../common-calc-files/v1/navigation.js?v=adult-adhd-screen"></script>
+</head>
+<body>
+<div class="page-shell">
+<nav class="calculator-menu card" aria-label="Calculators"><h2>Calculators</h2><ul>
+<li><a href="../adult-adhd-screen/" aria-current="page">Adult ADHD screening</a></li>
+<li><a href="../bmi/">Body mass index</a></li>
+<li><a href="../framingham/">Framingham risk</a></li>
+<li><a href="../eds/">hEDS criteria</a></li>
+<li><a href="../kfre/">Kidney failure risk</a></li>
+<li><a href="../preg-calc/">Pregnancy dating</a></li>
+<li><a href="../pots/">Serial blood pressure and heart rate tabulation.</a></li>
+</ul></nav>
+<main>
+<header><h1>Adult ADHD screening</h1><p>ASRS v1.1 Symptom Checklist · 18 questions</p></header>
+<div class="layout">
+<section class="card" aria-labelledby="questionnaire">
+<h2 id="questionnaire">Original questionnaire</h2>
+<p>Read the questions on page 2. Use the numbered fields to record the frequency over the past six months.</p>
+<div class="actions"><a id="pdf-link" href="https://add.org/wp-content/uploads/2015/03/adhd-questionnaire-ASRS111.pdf#page=2" target="_blank" rel="noreferrer">Open the original PDF in a new tab</a></div>
+<label class="hint" for="local-pdf">Open a downloaded copy for offline use</label>
+<input class="file" type="file" id="local-pdf" accept=".pdf,application/pdf">
+<iframe id="questionnaire-pdf" title="Original ASRS v1.1 questionnaire, full text" src="https://add.org/wp-content/uploads/2015/03/adhd-questionnaire-ASRS111.pdf#page=2"></iframe>
+</section>
+<section class="card" aria-labelledby="response-title">
+<h2 id="response-title">Responses</h2>
+<p class="hint">Complete all six Part A items to score the screen. Record Part B for clinical review.</p>
+<form id="responses" autocomplete="off">
+<fieldset><legend>Part A</legend><div class="responses" id="part-a"></div></fieldset>
+<details><summary>Part B · Questions 7–18</summary>
+<fieldset><legend>Part B responses</legend><div class="responses" id="part-b"></div></fieldset>
+</details>
+<div class="actions"><button type="reset">Clear responses</button><button type="button" id="copy" disabled>Copy results</button></div>
+</form>
+<p class="hint" id="copy-status" role="status"></p>
+<section id="results" aria-labelledby="results-title">
+<h2 id="results-title">Results</h2>
+<p id="progress" role="status">Complete Part A to calculate the score.</p>
+<div id="scored" hidden>
+<p id="score"></p>
+<p id="interpretation"></p>
+<h3>Predictive value for this score band</h3>
+<p class="hint" id="band"></p>
+<table aria-describedby="predictive-note">
+<thead><tr><th scope="col">Assumed ADHD prevalence</th><th scope="col">Estimated probability of ADHD</th></tr></thead>
+<tbody id="predictions"></tbody>
+</table>
+<p class="hint" id="predictive-note">These estimates come from the original validation study. They depend on how common ADHD is in the population being screened. A positive screen warrants further assessment. A negative screen can miss ADHD. <a href="https://doi.org/10.1017/S0033291704002892" target="_blank" rel="noreferrer">Kessler et al. (2005), Table 4</a></p>
+</div>
+</section>
+</section>
+</div>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a></footer>
+</main>
+</div>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const frequencies = ["Never", "Rarely", "Sometimes", "Often", "Very Often"];
+const thresholds = [2, 2, 2, 3, 3, 3];
+const bands = ["0–1", "2–3", "4–6"];
+const predictiveTable = [
+  {prevalence: 1, values: [0.1, 1.1, 56.8]},
+  {prevalence: 3, values: [0.2, 3.3, 80.1]},
+  {prevalence: 6, values: [0.4, 6.5, 89.3]},
+  {prevalence: 9, values: [0.6, 9.8, 92.8]},
+  {prevalence: 12, values: [0.8, 13.0, 94.7]}
+];
+
+function scorePartA(answers) {
+  if (answers.length !== thresholds.length ||
+      answers.some(answer => !Number.isInteger(answer) || answer < 0 || answer > 4)) return null;
+  const score = answers.filter((answer, index) => answer >= thresholds[index]).length;
+  return {score, positive: score >= 4, band: score < 2 ? 0 : score < 4 ? 1 : 2};
+}
+
+function addResponse(number) {
+  const label = document.createElement("label");
+  label.textContent = "Question " + number;
+  const select = document.createElement("select");
+  select.id = "question-" + number;
+  select.add(new Option("Select", ""));
+  frequencies.forEach((frequency, index) => select.add(new Option(frequency, String(index))));
+  label.append(select);
+  byId(number <= 6 ? "part-a" : "part-b").append(label);
+  return select;
+}
+
+const fields = Array.from({length: 18}, (_, index) => addResponse(index + 1));
+const form = byId("responses");
+let copyPayload = "";
+
+function render() {
+  const selected = fields.slice(0, 6).map(field => field.value);
+  const result = scorePartA(selected.map(value => value === "" ? NaN : Number(value)));
+  byId("copy").disabled = !result;
+  byId("copy-status").textContent = "";
+  byId("scored").hidden = !result;
+  if (!result) {
+    copyPayload = "";
+    byId("progress").textContent = selected.filter(Boolean).length + " of 6 Part A items answered.";
+    return;
+  }
+  const {score, positive, band} = result;
+  const heading = score + "/6 · " + (positive ? "Positive screen" : "Negative screen");
+  const interpretation = positive
+    ? "A comprehensive ADHD assessment is indicated if clinically appropriate."
+    : "Consider further assessment if the history or level of impairment raises concern.";
+  const bandText = "Study estimates for Part A scores of " + bands[band] + ".";
+  byId("progress").textContent = "Part A complete.";
+  byId("score").textContent = heading;
+  byId("interpretation").textContent = interpretation;
+  byId("band").textContent = bandText;
+  byId("predictions").replaceChildren(...predictiveTable.map(({prevalence, values}) => {
+    const row = document.createElement("tr");
+    row.insertCell().textContent = prevalence + "%";
+    row.insertCell().textContent = values[band].toFixed(1) + "%";
+    return row;
+  }));
+  const recorded = fields.flatMap((field, index) => field.value === ""
+    ? [] : ["Q" + (index + 1) + " · " + frequencies[Number(field.value)]]);
+  const estimates = predictiveTable.map(({prevalence, values}) =>
+    prevalence + "% assumed prevalence: " + values[band].toFixed(1) + "% estimated probability");
+  copyPayload = ["ASRS v1.1 Part A", heading, interpretation, bandText, ...estimates,
+    "Source: Kessler et al. (2005), Table 4. https://doi.org/10.1017/S0033291704002892",
+    "", "Recorded responses", ...recorded].join("\n");
+}
+
+form.addEventListener("input", render);
+form.addEventListener("reset", () => queueMicrotask(render));
+form.addEventListener("submit", event => event.preventDefault());
+byId("copy").addEventListener("click", async () => {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(copyPayload);
+    copied = true;
+  } catch {
+    const box = document.createElement("textarea");
+    box.value = copyPayload;
+    box.style.position = "fixed";
+    box.style.opacity = "0";
+    document.body.append(box);
+    box.select();
+    try { copied = document.execCommand("copy"); }
+    finally { box.remove(); byId("copy").focus(); }
+  }
+  byId("copy-status").textContent = copied ? "Results copied." : "Clipboard unavailable. Select the results to copy them.";
+});
+
+let localUrl;
+byId("local-pdf").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (localUrl) URL.revokeObjectURL(localUrl);
+  localUrl = URL.createObjectURL(file);
+  byId("questionnaire-pdf").src = localUrl + "#page=2";
+  byId("pdf-link").href = localUrl + "#page=2";
+  byId("pdf-link").textContent = "Open the selected PDF in a new tab";
+});
+render();
+</script>
+</body>
+</html>
