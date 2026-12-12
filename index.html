@@ -108,7 +108,7 @@ footer{margin-top:16px}
 </section>
 </section>
 </div>
-<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:08:58.590Z">Dec 11, 2026, 19:08 MST</time></p></footer>
+<footer>Responses are calculated in this browser and are neither stored nor sent by the tool. The original PDF loads from ADDA unless you select a local copy. <a href="https://www.hcp.med.harvard.edu/ncs/asrs.php" target="_blank" rel="noreferrer">ASRS scoring and permissions</a><p class="last-updated">Last updated <time datetime="2026-12-12T02:09:49.396Z">Dec 11, 2026, 19:09 MST</time></p></footer>
 </main>
 </div>
 <script>
@@ -218,7 +218,11 @@ form.addEventListener("keydown", event => {
   event.target.value = event.key;
   render();
 });
-form.addEventListener("reset", () => queueMicrotask(render));
+form.addEventListener("reset", event => {
+  event.preventDefault();
+  for (const field of fields) field.value = "";
+  render();
+});
 form.addEventListener("submit", event => event.preventDefault());
 byId("copy").addEventListener("click", async () => {
   const datedResults = "Date: " + copyDateFormat.format(new Date()) + "\n" + copyPayload;
